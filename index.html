@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Valentine's Day Card Generator</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #ffe4ec; margin:0; }
+    .top-title {
+      width: 100%; text-align: center; padding: 20px 0; font-size:2em;
+      background: #f06292; color: #fff; font-family: 'Segoe Print', cursive;
+      letter-spacing:1px; margin-bottom:10px;
+    }
+    .main-layout { display: flex; justify-content: center; padding: 2em 0; }
+    .container { background:#fff0f6; border-radius:20px; box-shadow:0 6px 16px #fde; padding:32px 28px 20px 28px; min-width:290px; }
+    h1 { text-align: center; color: #d72660; }
+    label { font-weight:bold; color:#d72660; }
+    input { width:100%; margin:6px 0 18px 0; padding:8px; border:2px solid #f06292; border-radius:7px; }
+    button { width:100%; background: #d72660; color:#fff; font-size:1.1em; border:none; border-radius:10px; padding:11px; cursor:pointer; }
+    button:hover { background:#f06292; }
+    .card-container { margin-left: 40px; }
+    .valentine-card {
+      display: flex; border-radius:14px; box-shadow:0 7px 28px #d7266022;
+      border:2px solid #f06292; min-height:170px; background:#fff; width:350px;
+      margin-bottom:18px; position:relative;
+    }
+    .card-side { width:50%; padding:34px 16px 18px 22px; box-sizing:border-box; font-family:'Segoe Print', cursive; background:#fff0f6}
+    .card-side.right {
+      border-left:1.5px solid #f06292; background:#ffecf5; color:#af1257;
+      padding:34px 24px 18px 24px;
+      display: flex; flex-direction: column;
+      justify-content: flex-start; /* keep buttons at end */
+      min-height:180px;
+    }
+    .card-heart { font-size:2em; text-align:center; color:#f06292;}
+    .card-msg { margin-top:0; min-height:40px; }
+    .card-from { margin-top:18px; color:#d72660; font-style:italic;}
+    .prev-title { color:#a4133c; font-family:'Segoe Print', cursive; margin-top:18px; }
+    .share-buttons {
+      display: flex; gap:12px; margin-top:14px; margin-bottom:0px; justify-content:left;
+      flex-wrap: wrap;
+    }
+    .share-link {
+      display: inline-flex; align-items: center; gap:5px;
+      background: #fff;
+      border: 1.5px solid #f06292;
+      padding: 5px 8px;
+      border-radius: 7px;
+      color: #d72660;
+      text-decoration: none;
+      font-size: 1em;
+      font-weight: bold;
+      transition: background 0.17s, border 0.17s;
+      margin-bottom: 2px;
+    }
+    .share-link:hover { 
+      background: #ffecf5; 
+      border-color: #d72660; 
+      color: #f06292;
+      text-decoration: underline;
+    }
+    .share-emoji { font-size:1.1em; }
+    @media (max-width: 800px) {
+      .main-layout { flex-direction: column; align-items:center;}
+      .card-container { margin-left:0;}
+    }
+    @media (max-width: 400px) {
+      .valentine-card { width:99vw; min-width:150px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-title">💖 Make Your Valentine's Day Cards! 💖</div>
+  <div class="main-layout">
+    <div class="container">
+      <h1>Valentine's Day Card Maker</h1>
+      <label for="yourname">Your Name:</label>
+      <input type="text" id="yourname" />
+
+      <label for="valentinename">Valentine's Name:</label>
+      <input type="text" id="valentinename" />
+
+      <button id="generate">Get Love Message</button>
+    </div>
+    <div class="card-container">
+      <div id="cards-list">
+        <!-- Card will be injected here -->
+      </div>
+      <div id="prev-title" class="prev-title" style="display:none;">Previous Cards:</div>
+      <div id="old-cards"></div>
+    </div>
+  </div>
+  <script>
+    // Love messages with a placeholder for the valentine's name
+    const messages = [
+      `"${'NAME2'}, from the moment you walked into my life, my heart found its true home. Every day with you is a wonderful adventure. I cherish you, today and always."`,
+      `"To my dearest NAME2: you light up my heart like nobody else. I am so grateful for your love—now and forever. Happy Valentine's Day!"`,
+      `"Life’s sweetest moments are those spent by your side. Thank you, NAME2, for being my love, my friend, my everything."`,
+      `"NAME2, I love you not just for who you are, but for how my world is brighter with you in it. Thank you for making my every day so special."`,
+      `"My darling NAME2, I’m thankful for every laugh, every hug, and every moment together. Loving you is my favorite thing to do."`,
+      `"NAME2, you've stolen my heart in the best way. I feel so lucky to be loved by you. Here’s to us—today and always."`,
+      `"Happy Valentine’s Day, NAME2. Every day is a celebration with you! Thank you for being wonderful you."`,
+      `"NAME2, my love for you grows stronger each day. Thank you for filling my life with love and laughter."`,
+      `"Roses are red, violets are blue, my world is beautiful, all because of you. Happy Valentine’s Day, NAME2!"`,
+      `"With every heartbeat, I love you more. Thank you for being my Valentine, NAME2!"`
+    ];
+
+    // Builds the share buttons HTML for a card's message and from
+    function buildShareButtons(msg, from) {
+      // Text for sharing
+      const cardText = `${msg}\n\nWith all my love, ${from}`;
+      const shareText = encodeURIComponent(cardText);
+
+      // Email
+      const emailSubject = encodeURIComponent("Happy Valentine's Day!");
+      const emailHref = `mailto:?subject=${emailSubject}&body=${shareText}`;
+      // SMS/Text
+      const smsHref = `sms:?body=${shareText}`;
+      // Twitter/X
+      const twitterHref = `https://twitter.com/intent/tweet?text=${shareText}`;
+      // Facebook
+      const facebookHref = `https://www.facebook.com/sharer/sharer.php?u=&quote=${shareText}`;
+      // WhatsApp
+      const whatsappHref = `https://wa.me/?text=${shareText}`;
+
+      return `
+        <a class="share-link" href="${emailHref}" target="_blank" title="Share by Email"><span class="share-emoji">📧</span> Email</a>
+        <a class="share-link" href="${smsHref}" target="_blank" title="Share by SMS"><span class="share-emoji">💬</span> SMS</a>
+        <a class="share-link" href="${twitterHref}" target="_blank" title="Share on Twitter"><span class="share-emoji">🐦</span> Twitter</a>
+        <a class="share-link" href="${facebookHref}" target="_blank" title="Share on Facebook"><span class="share-emoji">📘</span> Facebook</a>
+        <a class="share-link" href="${whatsappHref}" target="_blank" title="Share on WhatsApp"><span class="share-emoji">🟩</span> WhatsApp</a>
+      `;
+    }
+
+    // Makes a complete card, returns a DOM element
+    function makeCard(msg, from) {
+      // Wrap the card message and sharing buttons together!
+      let card = document.createElement('div');
+      card.className = 'valentine-card';
+      card.innerHTML = `
+        <div class="card-side">
+          <div>Happy Valentine's Day!</div>
+          <div class="card-heart">❤️</div>
+        </div>
+        <div class="card-side right">
+          <div class="card-msg">${msg}</div>
+          <div class="card-from">With all my love, ${from}</div>
+          <div class="share-buttons">
+            ${buildShareButtons(msg, from)}
+          </div>
+        </div>
+      `;
+      return card;
+    }
+
+    // Show the default first card
+    window.onload = function() {
+      document.getElementById('cards-list').innerHTML = '';
+      let defCard = document.createElement('div');
+      defCard.className = 'valentine-card';
+      defCard.innerHTML = `
+        <div class="card-side">
+          <div>Happy Valentine's Day!</div>
+          <div class="card-heart">❤️</div>
+        </div>
+        <div class="card-side right">
+          <div class="card-msg">Your heartfelt Valentine message will appear here! 💌</div>
+          <div class="card-from"></div>
+        </div>`;
+      document.getElementById('cards-list').appendChild(defCard);
+    };
+
+    document.getElementById('generate').onclick = function() {
+      var name = document.getElementById('yourname').value.trim();
+      var valentine = document.getElementById('valentinename').value.trim();
+      var cardsList = document.getElementById('cards-list');
+      var oldCards = document.getElementById('old-cards');
+      var prevTitle = document.getElementById('prev-title');
+
+      // Get the current live card elements (if any)
+      let lastCard = cardsList.querySelector('.valentine-card');
+      let lastMsg = lastCard ? lastCard.querySelector('.card-msg').innerText : "";
+      let lastFrom = lastCard ? lastCard.querySelector('.card-from').innerText.replace('With all my love, ','') : "";
+
+      if (!name || !valentine) {
+        // Replace the live card with an error card (no buttons)
+        cardsList.innerHTML = '';
+        let errCard = document.createElement('div');
+        errCard.className = 'valentine-card';
+        errCard.innerHTML = `
+          <div class="card-side">
+            <div>Happy Valentine's Day!</div>
+            <div class="card-heart">❤️</div>
+          </div>
+          <div class="card-side right">
+            <div class="card-msg" style="color:#d72660;">Please enter both your name and your valentine's name!</div>
+            <div class="card-from"></div>
+          </div>`;
+        cardsList.appendChild(errCard);
+        return;
+      }
+
+      // Move old card to previous stack, unless it was the default or error
+      if (
+        lastMsg && lastMsg !== "Your heartfelt Valentine message will appear here! 💌" &&
+        lastMsg !== "Please enter both your name and your valentine's name!"
+      ) {
+        let oldCard = makeCard(lastMsg, lastFrom);
+        oldCards.prepend(oldCard);
+        prevTitle.style.display = '';
+      }
+
+      // Pick a random love message
+      var idx = Math.floor(Math.random()*messages.length);
+      var msg = messages[idx].replace(/NAME2/g, valentine);
+
+      // Build & show the card (with sharing buttons included in the card)
+      cardsList.innerHTML = '';
+      let newCard = makeCard(msg, name);
+      cardsList.appendChild(newCard);
+    };
+  </script>
+</body>
+</html>
